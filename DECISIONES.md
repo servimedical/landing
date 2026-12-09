@@ -836,3 +836,15 @@ bolsas papel-película) hasta tener la del producto SVM.
 **Qué.** La línea lleva `compacta: true`: título, productos disponibles y
 normas de referencia, en ese orden. «Cómo funciona» y «Qué procesa y qué no»
 no se pintan; el texto sigue en `lineas.ts`. Las demás líneas no cambian.
+
+### D40 · Consentimiento de publicidad para medir Google Ads
+
+**Qué.** «Aceptar» en el aviso de cookies concede ahora `analytics_storage`,
+`ad_storage` y `ad_user_data`; «Rechazar» deja todo denegado.
+`ad_personalization` queda siempre denegado: el sitio mide sus anuncios, no
+hace remarketing. Texto del aviso y sección «Cookies y analítica» de la
+política actualizados ({{ REQUIERE REVISIÓN JURÍDICA }}).
+
+**Versión.** La aceptación nueva se guarda como `aceptadas-2`. Quien aceptó
+antes (`aceptadas`) lo hizo con un texto que decía «no las usamos para
+publicidad»: conserva sólo analítica y el aviso le vuelve a aparecer.

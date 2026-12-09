@@ -33,8 +33,20 @@ const CONVERSION = 'AW-18623839316/sIWGCLfqoMgdENT4xLBF';
         ad_personalization: 'denied',
         wait_for_update: 500,
       });
+      /* «aceptadas-2»: aceptó con el texto que incluye la medición de Google
+         Ads, y se conceden analítica y publicidad. «aceptadas» a secas es la
+         versión anterior, que decía que no había publicidad: sólo vale para
+         analítica y el aviso vuelve a aparecer para que decida de nuevo. La
+         personalización de anuncios (remarketing) queda siempre denegada. */
       try {
-        if (localStorage.getItem('svmg-cookies') === 'aceptadas') {
+        var decision = localStorage.getItem('svmg-cookies');
+        if (decision === 'aceptadas-2') {
+          gtag('consent', 'update', {
+            analytics_storage: 'granted',
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+          });
+        } else if (decision === 'aceptadas') {
           gtag('consent', 'update', { analytics_storage: 'granted' });
         }
       } catch (e) {}

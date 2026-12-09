@@ -1,23 +1,28 @@
 ---
-/* Aviso de cookies de analítica. Aparece abajo a la izquierda mientras la
-   persona no haya decidido, y deja el espacio de la derecha al botón de
-   WhatsApp. «Aceptar» activa el almacenamiento de analítica en el modo de
-   consentimiento de Google; «Rechazar» lo deja denegado. La decisión se
-   guarda en localStorage («svmg-cookies») y se puede cambiar desde el enlace
-   «Preferencias de cookies» del pie de página, que vuelve a abrir el aviso.
+/* Aviso de cookies de analítica y de medición de anuncios. Aparece abajo a
+   la izquierda mientras la persona no haya decidido, y deja el espacio de la
+   derecha al botón de WhatsApp. «Aceptar» concede, en el modo de
+   consentimiento de Google, analítica (analytics_storage) y medición de
+   Google Ads (ad_storage y ad_user_data); «Rechazar» deja todo denegado. La
+   decisión se guarda en localStorage («svmg-cookies») y se puede cambiar
+   desde el enlace «Preferencias de cookies» del pie de página.
 
-   Las cookies de publicidad quedan siempre denegadas: el sitio no hace
-   publicidad. */
+   La personalización de anuncios (ad_personalization, remarketing) queda
+   siempre denegada: el sitio mide sus anuncios, no hace remarketing.
+
+   Versión del consentimiento: «aceptadas-2» desde el 8/12/2026, cuando se
+   sumó Google Ads. Quien aceptó antes («aceptadas») lo hizo con un texto que
+   decía que no había publicidad, así que el aviso le vuelve a aparecer. */
 import { politicaDatos } from '../content/navegacion.ts';
 ---
 <div class="aviso-cookies" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden data-aviso-cookies>
   <p class="aviso-texto">
-    Usamos cookies de Google Analytics para saber qué páginas se consultan y mejorar el sitio. No las usamos para publicidad.
+    Usamos cookies de Google Analytics y Google Ads para saber qué páginas se consultan y medir qué anuncios traen solicitudes. No las usamos para mostrarle anuncios personalizados.
     <a href={`${politicaDatos.url}#cookies`} class="aviso-enlace">Más información</a>
   </p>
   <div class="aviso-botones">
     <button type="button" class="aviso-boton aviso-boton--rechazar" data-cookies="rechazadas">Rechazar</button>
-    <button type="button" class="aviso-boton aviso-boton--aceptar" data-cookies="aceptadas">Aceptar</button>
+    <button type="button" class="aviso-boton aviso-boton--aceptar" data-cookies="aceptadas-2">Aceptar</button>
   </div>
 </div>
 
@@ -30,13 +35,21 @@ import { politicaDatos } from '../content/navegacion.ts';
   const gtag = (...a: unknown[]) => (window as unknown as { gtag?: (...x: unknown[]) => void }).gtag?.(...a);
 
   if (aviso) {
-    if (!leer()) aviso.hidden = false;
+    /* Sin decisión, o con la aceptación anterior a Google Ads: se pregunta. */
+    const previa = leer();
+    if (!previa || previa === 'aceptadas') aviso.hidden = false;
 
     aviso.querySelectorAll<HTMLButtonElement>('[data-cookies]').forEach((b) =>
       b.addEventListener('click', () => {
         const decision = b.dataset.cookies!;
         guardar(decision);
-        gtag('consent', 'update', { analytics_storage: decision === 'aceptadas' ? 'granted' : 'denied' });
+        const v = decision === 'aceptadas-2' ? 'granted' : 'denied';
+        gtag('consent', 'update', {
+          analytics_storage: v,
+          ad_storage: v,
+          ad_user_data: v,
+          ad_personalization: 'denied',
+        });
         aviso.hidden = true;
       }),
     );

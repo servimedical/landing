@@ -93,10 +93,12 @@ export const politica: Seccion[] = [
     titulo: 'Cookies y analítica',
     parrafos: [
       // {{ REQUIERE REVISIÓN JURÍDICA }} · texto actualizado el 22/11/2026 al
-      //   incorporar Google Analytics con aviso de cookies.
-      'El sitio usa dos herramientas de medición. La primera, Vercel Web Analytics, funciona sin cookies: registra de forma agregada qué páginas se consultan, desde qué país y con qué tipo de dispositivo, sin identificar a nadie.',
-      'La segunda es Google Analytics, de Google LLC, que se carga a través de Google Tag Manager. Solo instala sus cookies de analítica (como _ga, que puede durar hasta dos años) si usted las acepta en el aviso que aparece al entrar. Sirven para saber qué páginas se visitan, cómo se llega al sitio y desde qué ciudad, y no se usan para publicidad.',
-      'Si rechaza las cookies, Google Analytics no las instala y el sitio funciona igual. Puede cambiar su decisión cuando quiera desde el enlace «Preferencias de cookies» del pie de página, o borrar las cookies desde su navegador.',
+      //   incorporar Google Analytics con aviso de cookies, y el 8/12/2026 al
+      //   sumar la medición de conversiones de Google Ads.
+      'El sitio usa tres herramientas de medición. La primera, Vercel Web Analytics, funciona sin cookies: registra de forma agregada qué páginas se consultan, desde qué país y con qué tipo de dispositivo, sin identificar a nadie.',
+      'La segunda es Google Analytics, de Google LLC, que se carga a través de Google Tag Manager. Solo instala sus cookies de analítica (como _ga, que puede durar hasta dos años) si usted las acepta en el aviso que aparece al entrar. Sirven para saber qué páginas se visitan, cómo se llega al sitio y desde qué ciudad.',
+      'La tercera es Google Ads, también de Google LLC. Si usted acepta las cookies, Google Ads instala cookies de medición (como _gcl_au, que dura hasta tres meses) para saber si una solicitud de cotización llegó desde uno de nuestros anuncios. No se usan para mostrarle anuncios personalizados ni para remarketing. Si las rechaza, Google solo recibe un aviso sin cookies de que hubo una solicitud, sin identificar el navegador.',
+      'Si rechaza las cookies, ni Google Analytics ni Google Ads las instalan y el sitio funciona igual. Puede cambiar su decisión cuando quiera desde el enlace «Preferencias de cookies» del pie de página, o borrar las cookies desde su navegador.',
     ],
   },
   {
