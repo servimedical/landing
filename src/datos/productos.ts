@@ -932,10 +932,8 @@ export const productos: Producto[] = [
       'Acompañamiento en la elección de barrera por método de esterilización',
       'Entrenamiento en conformación y sellado de paquete',
     ],
-    // Foto de banco: bolsas papel-película (Pexels, cottonbro studio, licencia
-    //   Pexels, uso comercial sin atribución obligatoria).
-    //   https://www.pexels.com/photo/office-technology-professional-clinic-6502292/
-    // TODO · reemplazar por foto del producto SVM, idealmente con Tyvek.
+    // Foto: rollos papel-película SVM, la misma del carrusel del inicio
+    //   (public/home/hero/06-svm-papel-para-esterilizacion.png).
     media: { foto: '/productos/svm-papel-para-esterilizacion/foto.webp' },
     seo: {
       titulo: 'Papel para esterilización y Tyvek | Servimedical',

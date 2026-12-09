@@ -828,8 +828,8 @@ lo frena. Para volver a usted basta con cambiar `pasos` en la plantilla y
 `acuse` en `FORMULARIO_LEAD`.
 
 **Vacíos a propósito.** `invima` en los tres productos, las medidas de papel y
-Tyvek (`PAPEL` en productos.ts). La foto del papel es de banco (Pexels,
-bolsas papel-película) hasta tener la del producto SVM.
+Tyvek (`PAPEL` en productos.ts). La foto del papel es la de los rollos SVM
+del carrusel del inicio (antes, por un día, una de banco de Pexels).
 
 ### D39 · «Indicadores y empaque», página compacta
 
