@@ -23,6 +23,7 @@ export function getStaticPaths() {
 const { l } = Astro.props as { l: Linea };
 const rutaActual = normalizar(Astro.url.pathname);
 const suyos = productosDeLinea(l.slug);
+const compacta = l.compacta === true;
 
 const jsonld: Record<string, unknown>[] = [
   {
@@ -51,7 +52,21 @@ if (l.faq?.length)
     <p class="mt-5 max-w-[56ch] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-steel">{l.lead}</p>
   </div>
 
+  {/* 2 · Productos disponibles, en la página compacta: justo después del
+      título. */}
+  {compacta && (
+  <section class="field-paper border-t border-rule" aria-labelledby="productos">
+    <div class="contenedor py-12 lg:py-16">
+      <h2 id="productos" class="text-[clamp(22px,2.6vw,30px)]">Productos disponibles</h2>
+      <ul class="rejilla mt-8 sm:grid-cols-2 lg:grid-cols-3">
+        {suyos.map((p) => (<TarjetaProducto producto={p} />))}
+      </ul>
+    </div>
+  </section>
+  )}
+
   {/* 2 · Cómo funciona */}
+  {!compacta && (
   <section class="field-paper border-t border-rule" aria-labelledby="como">
     <div class="contenedor py-12 lg:py-16">
       <h2 id="como" class="text-[clamp(22px,2.6vw,30px)]">Cómo funciona</h2>
@@ -70,8 +85,10 @@ if (l.faq?.length)
       )}
     </div>
   </section>
+  )}
 
   {/* 3 · Qué procesa y qué no */}
+  {!compacta && (
   <section class="border-t border-rule" aria-labelledby="alcance">
     <div class="contenedor py-12 lg:py-16">
       <h2 id="alcance" class="text-[clamp(22px,2.6vw,30px)]">Qué procesa y qué no</h2>
@@ -99,6 +116,7 @@ if (l.faq?.length)
       </div>
     </div>
   </section>
+  )}
 
   {/* 4 · Normas de referencia */}
   <section class="border-t border-rule" aria-labelledby="normas">
@@ -116,6 +134,7 @@ if (l.faq?.length)
   </section>
 
   {/* 5 · Productos disponibles */}
+  {!compacta && (
   <section class="field-paper border-t border-rule" aria-labelledby="productos">
     <div class="contenedor py-12 lg:py-16">
       <h2 id="productos" class="text-[clamp(22px,2.6vw,30px)]">Productos disponibles</h2>
@@ -124,6 +143,7 @@ if (l.faq?.length)
       </ul>
     </div>
   </section>
+  )}
 
   {/* 6 · Preguntas frecuentes del método */}
   {l.faq?.length ? (

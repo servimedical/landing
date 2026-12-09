@@ -100,6 +100,10 @@ export type Linea = {
   empaque?: string;
   normas: { norma: string; que: string }[];
   faq?: { p: string; r: string }[];
+  /** Página compacta: después del título van directo los productos y las
+   *  normas, sin «Cómo funciona» ni «Qué procesa y qué no». Los textos se
+   *  conservan en los datos. */
+  compacta?: boolean;
   orden: number;
   seo: { titulo: string; descripcion: string };
 };
@@ -114,6 +118,10 @@ export type TablaModelos = {
   nota?: string;
   encabezados: string[];
   filas: string[][];
+  /** Fichas de captación: columnas que nombran la fila en el botón
+   *  «Cotizar» y en el desplegable del formulario. Una celda contenida en
+   *  otra ya elegida se omite («Vapor» dentro de «Vapor 19 min»). */
+  cotizarCon?: number[];
 };
 
 /** Foto, galería y brochure. La plantilla resuelve en build qué existe y
@@ -173,6 +181,14 @@ export type Producto = {
   relacionadas: Relacionado[];
   servicio: string[];
   media?: Media;
+  /** Ficha de captación de leads (Google Ads): CTA a WhatsApp con mensaje
+   *  propio, franja de confianza, «Cotizar» por fila, «Cómo funciona» y el
+   *  formulario corto de consumibles. No se usa `tipo`, porque los repuestos
+   *  también son consumibles y su ficha no cambia. */
+  captacion?: boolean;
+  /** Número de registro INVIMA. Vacío mientras no esté confirmado: nunca se
+   *  inventa. */
+  invima?: string;
   /** Dónde descargar el brochure oficial, mientras no esté en el repo. */
   fuenteBrochure?: string;
   orden: number;

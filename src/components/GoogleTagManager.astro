@@ -12,12 +12,19 @@
 interface Props { produccion: boolean }
 const { produccion } = Astro.props;
 const ID = 'GTM-KF6KD3TN';
+/* Cuenta de Google Ads y etiqueta de la conversión «formulario de
+   cotización». La conversión se dispara sólo desde el envío exitoso del
+   formulario (Formulario.astro), nunca al cargar ni al hacer clic. */
+const ADS = 'AW-18623839316';
+const CONVERSION = 'AW-18623839316/sIWGCLfqoMgdENT4xLBF';
 ---
 {produccion && (
   <>
-    <script is:inline define:vars={{ ID }}>
+    <script is:inline define:vars={{ ID, ADS, CONVERSION }}>
       window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
+      /* Si otra etiqueta ya definió gtag, se reutiliza: un solo dataLayer y
+         una sola función. */
+      var gtag = window.gtag || function () { dataLayer.push(arguments); };
       window.gtag = gtag;
       gtag('consent', 'default', {
         analytics_storage: 'denied',
@@ -39,6 +46,26 @@ const ID = 'GTM-KF6KD3TN';
         j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
         f.parentNode.insertBefore(j, f);
       })(window, document, 'script', 'dataLayer', ID);
+
+      /* Google Ads. El contenedor GTM ya trae la etiqueta de Google de
+         AW-18623839316 y es él quien carga gtag.js (la petición
+         `gtag/js?id=AW-…&cx=c`). Aquí no se carga otra copia: sólo se
+         declara la cuenta, y GTM procesa este «config» y la conversión
+         desde el mismo dataLayer. */
+      gtag('config', ADS);
+
+      /* Snippet oficial de Google Ads, modo clic. Lo llama el formulario
+         sin URL, una vez por envío exitoso. */
+      window.gtag_report_conversion = function (url) {
+        var callback = function () { if (typeof url != 'undefined') { window.location = url; } };
+        gtag('event', 'conversion', {
+          send_to: CONVERSION,
+          value: 1.0,
+          currency: 'COP',
+          event_callback: callback,
+        });
+        return false;
+      };
     </script>
   </>
 )}

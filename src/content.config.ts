@@ -65,6 +65,7 @@ const esquemaLinea = z.object({
   empaque: z.string().min(1).optional(),
   normas: z.array(z.object({ norma: z.string().min(1), que: z.string().min(1) })).min(1),
   faq: z.array(z.object({ p: z.string().min(1), r: z.string().min(1) })).min(2).max(5).optional(),
+  compacta: z.boolean().optional(),
   orden: z.number().int().positive(),
   seo: z.object({ titulo: z.string().min(1).max(70), descripcion: z.string().min(1).max(185) }),
 });
@@ -88,6 +89,7 @@ const esquemaProducto = z.object({
     nota: z.string().min(1).optional(),
     encabezados: z.array(z.string().min(1)).min(2),
     filas: z.array(z.array(z.string())).min(1),
+    cotizarCon: z.array(z.number().int().nonnegative()).min(1).optional(),
   })).min(1).optional(),
   ciclos: z.array(z.object({
     familia: z.string().min(1).optional(),
@@ -112,6 +114,8 @@ const esquemaProducto = z.object({
     brochure: z.object({ url: z.string(), titulo: z.string(), pesoKB: z.number().positive() }).optional(),
   }).optional(),
   fuenteBrochure: z.string().url().optional(),
+  captacion: z.boolean().optional(),
+  invima: z.string().optional(),
   orden: z.number().int().positive(),
   seo: z.object({ titulo: z.string().min(1).max(70), descripcion: z.string().min(1).max(185) }),
 }).superRefine((p, ctx) => {

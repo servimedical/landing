@@ -13,6 +13,17 @@ import type { Producto } from './tipos.ts';
    lugar de la que sí informaría.
    ========================================================================== */
 
+/* Medidas del papel y del Tyvek. Vacías hasta tener el catálogo propio con
+   referencias y unidades por caja. */
+// TODO · anchos de rollo papel-película
+// TODO · medidas de bolsa papel-película
+// TODO · anchos o medidas de Tyvek
+const PAPEL = {
+  anchosRollo: '',
+  medidasBolsa: '',
+  medidasTyvek: '',
+};
+
 const ORDEN_MARCA = [...marcas].sort((a, b) => a.orden - b.orden).map((m) => m.slug);
 
 export const productos: Producto[] = [
@@ -747,6 +758,9 @@ export const productos: Producto[] = [
     linea: 'indicadores',
     nombre: 'Indicadores químicos',
     tipo: 'consumible',
+    captacion: true,
+    // TODO · número de registro INVIMA. No se inventa: vacío hasta tenerlo.
+    invima: '',
     orden: 1,
     lead: 'Indicadores de las clases 4, 5 y 6 de la ISO 11140-1, prueba de Bowie-Dick y paquetes de prueba, para vapor, peróxido de hidrógeno, óxido de etileno y formaldehído.',
     franja: [
@@ -770,6 +784,7 @@ export const productos: Producto[] = [
           ['5', 'Integrador', 'Óxido de etileno', '—'],
           ['6', 'Emulador', 'Vapor', '—'],
         ],
+        cotizarCon: [1, 2],
       },
     ],
     // TODO · presentaciones y unidades por caja, que están en las fichas del
@@ -787,7 +802,6 @@ export const productos: Producto[] = [
     relacionadas: [
       { producto: '2i/indicadores-biologicos', porque: 'El químico es lectura inmediata, pero indicio. El biológico es la prueba.' },
       { producto: 'svm/papel-para-esterilizacion', porque: 'Uno va dentro del paquete y otro sobre la barrera. El consumo se mueve al mismo ritmo.' },
-      { producto: 'sanqiang/baja-temperatura', porque: 'El indicador se escoge contra el método del equipo: los de vapor no viran con peróxido.' },
     ],
     servicio: [
       'Definición del esquema de monitoreo junto con la central',
@@ -808,6 +822,9 @@ export const productos: Producto[] = [
     linea: 'indicadores',
     nombre: 'Indicadores biológicos',
     tipo: 'consumible',
+    captacion: true,
+    // TODO · número de registro INVIMA. No se inventa: vacío hasta tenerlo.
+    invima: '',
     orden: 2,
     lead: 'Indicadores biológicos autocontenidos con lectura desde 19 minutos en vapor, y lectoras e incubadora propias.',
     franja: [
@@ -831,6 +848,7 @@ export const productos: Producto[] = [
           ['FORM', 'Formaldehído', '2 h / 8 h', '50'],
           ['EO', 'Óxido de etileno', '4 h / 12 h', '50'],
         ],
+        cotizarCon: [0, 1],
       },
     ],
     // TODO · para peróxido, formaldehído y óxido de etileno no se publican ni
@@ -846,8 +864,7 @@ export const productos: Producto[] = [
     ],
     relacionadas: [
       { producto: '2i/indicadores-quimicos', porque: 'El biológico se lee en horas; el químico, en el momento. La carga se libera con los dos.' },
-      { producto: 'tuttnauer/autoclaves', porque: 'Verifica el equipo, no solo la carga. Un resultado no conforme es un dato de mantenimiento.' },
-      { producto: 'svm/repuestos', porque: 'Un resultado no conforme repetido suele ser el equipo. Ahí entra el repuesto.' },
+      { producto: 'svm/papel-para-esterilizacion', porque: 'El biológico prueba que el ciclo fue letal. La barrera mantiene estéril la carga hasta abrirla.' },
     ],
     servicio: [
       'Definición de la frecuencia de control junto con la central',
@@ -871,6 +888,9 @@ export const productos: Producto[] = [
     linea: 'indicadores',
     nombre: 'Papel para esterilización y Tyvek',
     tipo: 'consumible',
+    captacion: true,
+    // TODO · número de registro INVIMA. No se inventa: vacío hasta tenerlo.
+    invima: '',
     orden: 1,
     lead: 'Empaque de barrera estéril para cada método: papel para esterilización y rollos papel-película para vapor, y Tyvek para plasma y óxido de etileno.',
     franja: [
@@ -882,8 +902,19 @@ export const productos: Producto[] = [
     descripcion: [
       'Rollos y sobres papel-película para vapor, papel crepado y envoltorio SMS para doblado de sets, y Tyvek para baja temperatura. El material lo decide el método: la celulosa aborta un ciclo de peróxido.',
     ],
-    // TODO · catálogo propio con referencias, anchos de rollo, medidas de sobre
-    // y unidades por caja. Sin eso no hay tabla de presentaciones.
+    /* Presentaciones. Las medidas van vacías hasta tener el catálogo propio:
+       la celda vacía se pinta «—», nunca una cifra supuesta. */
+    modelos: [
+      {
+        encabezados: ['Presentación', 'Método', 'Anchos o medidas'],
+        filas: [
+          ['Rollo papel-película', 'Vapor', PAPEL.anchosRollo || '—'],
+          ['Bolsa papel-película', 'Vapor', PAPEL.medidasBolsa || '—'],
+          ['Tyvek', 'Peróxido de hidrógeno · óxido de etileno', PAPEL.medidasTyvek || '—'],
+        ],
+        cotizarCon: [0],
+      },
+    ],
     normasDeclaradas: [{ normas: ['ISO 11607-1 y -2', 'EN 868-2, -3 y -5', 'ISO 11140-1'] }],
     diferenciales: ['Papel-película y Tyvek', 'ISO 11607 y EN 868', 'Abastecimiento programado'],
     preguntasCotizacion: [
@@ -893,15 +924,19 @@ export const productos: Producto[] = [
       'Consumo mensual actual, para programar el abastecimiento',
     ],
     relacionadas: [
-      { producto: '2i/indicadores-quimicos', porque: 'La cinta dice que el paquete pasó por el equipo. Lo de adentro lo dice el indicador interno.' },
-      { producto: 'svm/mobiliario-acero-inoxidable', porque: 'La superficie y la altura deciden cuántos paquetes salen por turno y en qué estado.' },
-      { producto: 'sanqiang/autoclaves', porque: 'El método de esterilización decide la barrera, no al revés: celulosa en vapor, Tyvek en plasma.' },
+      { producto: '2i/indicadores-quimicos', porque: 'Uno va sobre la barrera y otro dentro del paquete. El consumo se mueve al mismo ritmo.' },
+      { producto: '2i/indicadores-biologicos', porque: 'La barrera mantiene estéril la carga. El biológico prueba que el ciclo fue letal.' },
     ],
     servicio: [
       'Abastecimiento programado contra el consumo real de la central',
       'Acompañamiento en la elección de barrera por método de esterilización',
       'Entrenamiento en conformación y sellado de paquete',
     ],
+    // Foto de banco: bolsas papel-película (Pexels, cottonbro studio, licencia
+    //   Pexels, uso comercial sin atribución obligatoria).
+    //   https://www.pexels.com/photo/office-technology-professional-clinic-6502292/
+    // TODO · reemplazar por foto del producto SVM, idealmente con Tyvek.
+    media: { foto: '/productos/svm-papel-para-esterilizacion/foto.webp' },
     seo: {
       titulo: 'Papel para esterilización y Tyvek | Servimedical',
       descripcion: 'Rollos papel-película para vapor y Tyvek para plasma, bajo ISO 11607 y EN 868, con sello de 6 mm y abastecimiento programado desde Bogotá.',

@@ -10,7 +10,7 @@
    tipo de solicitud. El comportamiento no cambia nunca.
    ========================================================================== */
 
-export type TipoCampo = 'texto' | 'correo' | 'telefono' | 'area' | 'opcion';
+export type TipoCampo = 'texto' | 'correo' | 'telefono' | 'area' | 'opcion' | 'lista';
 
 export type Campo = {
   nombre: string;
@@ -19,6 +19,8 @@ export type Campo = {
   requerido?: boolean;
   ayuda?: string;
   marcador?: string;
+  /** En `lista`, sin `opciones` la página las pone (las presentaciones de
+   *  cada ficha) y el servidor sólo exige que venga algo. */
   opciones?: string[];
   /** Ocupa las dos columnas de la rejilla. */
   ancho?: boolean;
@@ -26,7 +28,7 @@ export type Campo = {
 };
 
 export type Formulario = {
-  id: 'solicitud';
+  id: 'solicitud' | 'lead';
   titulo: string;
   intro: string;
   /** Qué se hace con los datos. Va junto a la casilla de autorización. */
@@ -120,8 +122,52 @@ export const FORMULARIO: Formulario = {
   ],
 };
 
-/** Compatibilidad: el sitio usa un solo formulario. */
-export const FORMULARIOS = { solicitud: FORMULARIO } as const;
+/* ---------------------------------------------------------------------------
+   FORMULARIO CORTO DE CONSUMIBLES — fichas de captación (Google Ads)
+
+   Lo usan sólo los productos con `captacion: true`. Pide lo justo para
+   cotizar un consumible: no hay cargo, ni institución por nombre, ni tipo de
+   solicitud (viaja oculto como «Cotización»), ni nota de plano o pliego.
+   El copy lo fijó el cliente para estas páginas.
+   -------------------------------------------------------------------------- */
+
+export const TIPOS_INSTITUCION = [
+  'Consultorio odontológico', 'Clínica o IPS', 'Central hospitalaria', 'Laboratorio',
+  'Veterinaria', 'Estética o tatuaje', 'Otro',
+] as const;
+
+export const CONSUMO_MES = ['1 caja', '2–5 cajas', 'Más de 5', 'No sé'] as const;
+
+/** Campos ocultos del lead. Los `utm_*` y `gclid` se leen de la URL de
+ *  llegada y se guardan en sessionStorage. */
+export const OCULTOS_LEAD = [
+  'producto', 'producto_nombre',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid',
+] as const;
+
+export const FORMULARIO_LEAD: Formulario = {
+  id: 'lead',
+  titulo: 'Solicitar cotización',
+  intro: 'Precio y disponibilidad por WhatsApp, en horario hábil.',
+  finalidad: 'Atender su solicitud de cotización y mantener la comunicación relacionada con ella.',
+  acuse: 'Recibimos tu solicitud. Te escribimos por WhatsApp en horario hábil.',
+  campos: [
+    { nombre: 'nombre', rotulo: 'Nombre', tipo: 'texto', requerido: true, marcador: 'Ana Ruiz', autocomplete: 'name' },
+    { nombre: 'whatsapp', rotulo: 'WhatsApp', tipo: 'telefono', requerido: true, marcador: '300 000 0000', autocomplete: 'tel' },
+    { nombre: 'correo', rotulo: 'Correo', tipo: 'correo', marcador: 'ana@clinica.com', autocomplete: 'email' },
+    { nombre: 'ciudad', rotulo: 'Ciudad', tipo: 'texto', requerido: true, marcador: 'Bogotá', autocomplete: 'address-level2' },
+    { nombre: 'institucion_tipo', rotulo: 'Tipo de institución', tipo: 'lista', requerido: true, opciones: [...TIPOS_INSTITUCION] },
+    { nombre: 'presentacion', rotulo: 'Producto / presentación', tipo: 'lista', requerido: true },
+    { nombre: 'consumo', rotulo: 'Consumo aproximado al mes', tipo: 'lista', opciones: [...CONSUMO_MES], ancho: true },
+    { nombre: 'comentario', rotulo: 'Comentario', tipo: 'area', ancho: true, marcador: 'Referencia, método de esterilización o lo que quiera agregar.' },
+  ],
+};
+
+export const FORMULARIOS = { solicitud: FORMULARIO, lead: FORMULARIO_LEAD } as const;
+
+/** La definición que corresponde a un envío. Cualquier otro valor cae en la
+ *  general, que es la más exigente. */
+export const formularioDe = (id: unknown): Formulario => (id === 'lead' ? FORMULARIO_LEAD : FORMULARIO);
 
 /* ---------------------------------------------------------------------------
    VALIDACIÓN
@@ -144,7 +190,9 @@ export function validar(
     const v = (datos[c.nombre] ?? '').trim();
 
     if (c.requerido && !v) {
-      e[c.nombre] = c.tipo === 'opcion' ? 'Escoja el tipo de solicitud.' : `${c.rotulo} es obligatorio.`;
+      e[c.nombre] = c.tipo === 'opcion' ? 'Escoja el tipo de solicitud.'
+        : c.tipo === 'lista' ? `Escoja ${c.rotulo.toLowerCase()}.`
+        : `${c.rotulo} es obligatorio.`;
       continue;
     }
     if (!v) continue;
@@ -155,7 +203,7 @@ export function validar(
       e[c.nombre] = 'Escriba un correo válido, con arroba y dominio.';
     else if (c.tipo === 'telefono' && !TELEFONO.test(v))
       e[c.nombre] = 'Escriba un número de teléfono válido.';
-    else if (c.tipo === 'opcion' && c.opciones && !c.opciones.includes(v))
+    else if ((c.tipo === 'opcion' || c.tipo === 'lista') && c.opciones && !c.opciones.includes(v))
       e[c.nombre] = `Escoja una de las opciones de ${c.rotulo.toLowerCase()}.`;
   }
 

@@ -5,7 +5,7 @@
 
    La casilla de autorización no viene marcada y sin ella no se envía:
    Ley 1581 de 2012 y Decreto 1377 de 2013. */
-import { FORMULARIO, TEXTO_AUTORIZACION, URL_POLITICA, CAMPO_TRAMPA, INTRO } from '../../lib/formularios.ts';
+import { FORMULARIOS, TEXTO_AUTORIZACION, URL_POLITICA, CAMPO_TRAMPA, INTRO, OCULTOS_LEAD } from '../../lib/formularios.ts';
 import type { TipoSolicitud } from '../../lib/formularios.ts';
 import { contacto, canalesContacto, sitio } from '../../content/sitio.ts';
 
@@ -24,11 +24,23 @@ interface Props {
   /** Preselecciona otro tipo de solicitud. En /servicios no tiene sentido
    *  que el formulario arranque en «Cotización». */
   tipo?: TipoSolicitud;
+  /** `lead`: el formulario corto de las fichas de captación. */
+  definicion?: keyof typeof FORMULARIOS;
+  /** Sólo con `lead`: opciones de «Producto / presentación», el producto
+   *  que viaja oculto y el enlace de WhatsApp con su mensaje. */
+  presentaciones?: string[];
+  producto?: { slug: string; nombre: string };
+  whatsapp?: string;
 }
-const { id = 'cotizar', titulo, nivel = 2, detallado = false, encuadre = 'general', contexto, tipo } = Astro.props;
-const form = FORMULARIO;
+const {
+  id = 'cotizar', titulo, nivel = 2, detallado = false, encuadre = 'general', contexto, tipo,
+  definicion = 'solicitud', presentaciones = [], producto, whatsapp,
+} = Astro.props;
+const form = FORMULARIOS[definicion];
+const esLead = form.id === 'lead';
+const enlaceWa = whatsapp ?? contacto.whatsapp.href;
 const Encabezado = nivel === 1 ? 'h1' : 'h2';
-const intro = INTRO[encuadre];
+const intro = esLead ? form.intro : INTRO[encuadre];
 const tipoPorDefecto = tipo ?? (contexto ? 'Cotización' : '');
 const descripcionInicial = contexto ? `${contexto}. ` : '';
 const horarioVisible = !sitio.horario.startsWith('{{');
@@ -71,7 +83,7 @@ const horarioVisible = !sitio.horario.startsWith('{{');
         ) : (
           <ul class="mt-8 border-t border-rule">
             <li class="border-b border-rule py-3 text-[14.5px] text-steel">
-              <a href={contacto.whatsapp.href} rel="noopener" data-wa class="hover:text-navy">WhatsApp {contacto.whatsapp.valor}</a>
+              <a href={enlaceWa} target={esLead ? '_blank' : undefined} rel="noopener" data-wa class="hover:text-navy">WhatsApp {contacto.whatsapp.valor}</a>
             </li>
             <li class="border-b border-rule py-3 text-[14.5px] text-steel">
               <a href={contacto.comercial.href} class="hover:text-navy">{contacto.comercial.valor}</a>
@@ -81,9 +93,10 @@ const horarioVisible = !sitio.horario.startsWith('{{');
       </div>
 
       <div>
-        <form class="svmg-form" novalidate>
+        <form class="svmg-form" novalidate data-formulario={form.id} data-producto={producto?.slug}>
           <div class="grid gap-px border border-rule bg-rule sm:grid-cols-2">
             {form.campos.map((c) => {
+              const opciones = c.tipo === 'lista' && !c.opciones ? presentaciones : c.opciones;
               const idc = `${id}-${c.nombre}`;
               const desc = [c.ayuda ? `${idc}-ayuda` : null, `${idc}-error`].filter(Boolean).join(' ');
               return (
@@ -114,6 +127,11 @@ const horarioVisible = !sitio.horario.startsWith('{{');
                         </label>
                       ))}
                     </div>
+                  ) : c.tipo === 'lista' ? (
+                    <select id={idc} name={c.nombre} aria-describedby={desc} required={c.requerido}>
+                      <option value="">Escoja una opción</option>
+                      {opciones?.map((o) => <option value={o}>{o}</option>)}
+                    </select>
                   ) : (
                     <input id={idc} name={c.nombre}
                       type={c.tipo === 'correo' ? 'email' : c.tipo === 'telefono' ? 'tel' : 'text'}
@@ -127,6 +145,17 @@ const horarioVisible = !sitio.horario.startsWith('{{');
               );
             })}
           </div>
+
+          {esLead && (
+            <>
+              <input type="hidden" name="tipo" value="Cotización" />
+              <input type="hidden" name="producto" value={producto?.slug ?? ''} />
+              <input type="hidden" name="producto_nombre" value={producto?.nombre ?? ''} />
+              {OCULTOS_LEAD.filter((n) => n.startsWith('utm_') || n === 'gclid').map((n) => (
+                <input type="hidden" name={n} value="" data-atribucion={n} />
+              ))}
+            </>
+          )}
 
           <!-- Trampa antispam: invisible para personas, irresistible para robots. -->
           <div class="trampa" aria-hidden="true">
@@ -155,7 +184,7 @@ const horarioVisible = !sitio.horario.startsWith('{{');
               <span class="senal" aria-hidden="true"></span>
               <span data-etiqueta>Enviar solicitud</span>
             </button>
-            <p class="mt-3 text-[13px] text-steel">Servicio técnico 24/7. Cotizaciones en horario hábil.</p>
+            <p class="mt-3 text-[13px] text-steel">{esLead ? 'Respuesta en horario hábil.' : 'Servicio técnico 24/7. Cotizaciones en horario hábil.'}</p>
           </div>
         </form>
 
@@ -165,7 +194,14 @@ const horarioVisible = !sitio.horario.startsWith('{{');
             <span aria-hidden="true" class="senal"></span>Solicitud enviada
           </p>
           <p class="mt-3 max-w-[46ch] text-[17px]" data-acuse></p>
-          <dl class="mt-6 border-t border-rule" data-resumen></dl>
+          {esLead ? (
+            <a href={enlaceWa} target="_blank" rel="noopener"
+               class="mt-6 inline-flex items-center gap-2.5 border border-navy bg-navy px-5 py-3.5 text-[14.5px] font-medium text-white hover:bg-navy-deep">
+              <span aria-hidden="true" class="senal"></span>Escribir por WhatsApp
+            </a>
+          ) : (
+            <dl class="mt-6 border-t border-rule" data-resumen></dl>
+          )}
         </div>
       </div>
     </div>
@@ -188,7 +224,11 @@ const horarioVisible = !sitio.horario.startsWith('{{');
     width: 100%; margin-top: 8px; border: 0; padding: 0; background: transparent;
     font-family: var(--font-body); font-size: 16px; color: var(--color-navy); line-height: 1.45;
   }
-  select { appearance: none; cursor: pointer }
+  select {
+    appearance: none; cursor: pointer; padding-right: 22px;
+    background: no-repeat right 2px center / 10px 6px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2326416B' stroke-width='1.4'/%3E%3C/svg%3E");
+  }
   input[readonly] { color: var(--color-steel) }
   textarea { resize: vertical }
   input::placeholder, textarea::placeholder { color: #9fb0c4 }
@@ -228,16 +268,53 @@ const horarioVisible = !sitio.horario.startsWith('{{');
 </style>
 
 <script>
-  import { FORMULARIO, validar, hayErrores, CAMPO_TRAMPA, DESCRIPCION_POR_TIPO } from '../../lib/formularios.ts';
+  import { FORMULARIOS, validar, hayErrores, CAMPO_TRAMPA, DESCRIPCION_POR_TIPO } from '../../lib/formularios.ts';
 
   const emitir = (nombre: string, detalle: Record<string, unknown>) => {
     document.dispatchEvent(new CustomEvent(`svmg:${nombre}`, { detail: detalle }));
     (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: `svmg.${nombre}`, ...detalle });
   };
 
+  /* GTM sólo carga en producción; el arreglo se crea igual para que los
+     eventos queden en cola y se puedan ver en local. */
+  const dataLayer = () => {
+    const w = window as unknown as { dataLayer?: unknown[] };
+    return (w.dataLayer = w.dataLayer || []);
+  };
+
+  /* Atribución de campaña: los utm_* y el gclid de la URL de llegada se
+     guardan en la sesión, para que sobrevivan a la navegación dentro del
+     sitio, y se copian a los campos ocultos del lead. */
+  const CLAVE_ATRIBUCION = 'svmg-atribucion';
+  const atribucion = (): Record<string, string> => {
+    let guardada: Record<string, string> = {};
+    try { guardada = JSON.parse(sessionStorage.getItem(CLAVE_ATRIBUCION) ?? '{}'); } catch { /* sin almacenamiento */ }
+    const url = new URLSearchParams(location.search);
+    const nueva: Record<string, string> = {};
+    for (const n of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid']) {
+      const v = url.get(n);
+      if (v) nueva[n] = v.slice(0, 200);
+    }
+    /* Una llegada con parámetros reemplaza la atribución anterior entera. */
+    if (Object.keys(nueva).length) {
+      guardada = nueva;
+      try { sessionStorage.setItem(CLAVE_ATRIBUCION, JSON.stringify(nueva)); } catch { /* vale para esta página */ }
+    }
+    return guardada;
+  };
+
   document.querySelectorAll<HTMLFormElement>('form.svmg-form').forEach((form) => {
-    const def = FORMULARIO;
+    const def = FORMULARIOS[(form.dataset.formulario ?? 'solicitud') as keyof typeof FORMULARIOS];
     const tipo = def.id;
+    const esLead = def.id === 'lead';
+    const producto = form.dataset.producto ?? '';
+
+    if (esLead) {
+      const a = atribucion();
+      form.querySelectorAll<HTMLInputElement>('[data-atribucion]').forEach((i) => {
+        i.value = a[i.dataset.atribucion!] ?? '';
+      });
+    }
     const seccion = form.closest('section')!;
     const acuse = seccion.querySelector<HTMLElement>('.acuse')!;
     const boton = form.querySelector<HTMLButtonElement>('.enviar')!;
@@ -313,7 +390,7 @@ const horarioVisible = !sitio.horario.startsWith('{{');
     for (const c of def.campos) {
       if (c.tipo === 'opcion') continue;
       const control = campo(c.nombre);
-      control?.addEventListener('blur', () => revisarCampo(c.nombre));
+      control?.addEventListener(c.tipo === 'lista' ? 'change' : 'blur', () => revisarCampo(c.nombre));
       control?.addEventListener('input', () => {
         if (control.getAttribute('aria-invalid') === 'true') revisarCampo(c.nombre);
       });
@@ -363,6 +440,10 @@ const horarioVisible = !sitio.horario.startsWith('{{');
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            /* Lo oculto primero —producto, tipo y campaña—; lo visible después. */
+            ...Object.fromEntries(
+              [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"]')].map((i) => [i.name, i.value]),
+            ),
             ...datos(),
             formulario: tipo,
             autorizacion,
@@ -376,7 +457,8 @@ const horarioVisible = !sitio.horario.startsWith('{{');
         if (r.ok && cuerpo.ok) {
           const d = datos();
           acuse.querySelector('[data-acuse]')!.textContent = def.acuse;
-          acuse.querySelector('[data-resumen]')!.innerHTML = def.campos
+          const resumen = acuse.querySelector('[data-resumen]');
+          if (resumen) resumen.innerHTML = def.campos
             .filter((c) => d[c.nombre]?.trim())
             .map((c) => `<div class="flex justify-between gap-4 border-b border-rule py-2.5">` +
               `<dt class="meta text-[10px] text-steel">${c.rotulo}</dt>` +
@@ -386,6 +468,12 @@ const horarioVisible = !sitio.horario.startsWith('{{');
           acuse.hidden = false;
           acuse.focus?.();
           emitir('formulario-enviado', { formulario: tipo, origen: location.pathname });
+          if (esLead) dataLayer().push({ event: 'generate_lead', producto });
+          /* Conversión de Google Ads: aquí y sólo aquí, una vez por envío que
+             el servidor aceptó. Un error de validación o de servidor sale por
+             otro camino y nunca llega a esta línea. Fuera de producción la
+             función no existe y no pasa nada. */
+          (window as unknown as { gtag_report_conversion?: () => boolean }).gtag_report_conversion?.();
           return;
         }
 

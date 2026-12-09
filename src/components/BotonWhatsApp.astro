@@ -13,6 +13,15 @@
    WhatsApp». Sin animación si el sistema pide reducir movimiento. */
 import { contacto } from '../content/sitio.ts';
 
+interface Props {
+  /** Mensaje propio de la página. Sin él, el genérico de abajo. */
+  mensaje?: string;
+  /** La página ya tiene la barra inferior móvil con WhatsApp: el botón
+   *  flotante se queda sólo en escritorio para no repetirlo. */
+  ocultarEnMovil?: boolean;
+}
+const { mensaje, ocultarEnMovil = false } = Astro.props;
+
 /* Mensaje con el que se abre el chat. La persona lo completa antes de
    enviarlo; así el equipo sabe que el contacto llegó desde la web. */
 const MENSAJE = [
@@ -27,11 +36,11 @@ const MENSAJE = [
   '',
   'Me interesa la opción: ',
 ].join('\n');
-const enlace = `${contacto.whatsapp.href}?text=${encodeURIComponent(MENSAJE)}`;
+const enlace = `${contacto.whatsapp.href}?text=${encodeURIComponent(mensaje ?? MENSAJE)}`;
 ---
 <a
   href={enlace}
-  class="wa-flotante"
+  class:list={['wa-flotante', ocultarEnMovil && 'wa-flotante--sin-movil']}
   target="_blank"
   rel="noopener"
   aria-label={`Escríbanos por WhatsApp al ${contacto.whatsapp.valor}`}
@@ -148,6 +157,9 @@ const enlace = `${contacto.whatsapp.href}?text=${encodeURIComponent(MENSAJE)}`;
   @media (prefers-reduced-motion: reduce) {
     .wa-anillo { animation: none; opacity: 0; }
     .wa-boton, .wa-circulo, .wa-circulo svg, .wa-etiqueta { transition: none; }
+  }
+  @media (max-width: 767.98px) {
+    .wa-flotante--sin-movil { display: none; }
   }
   @media print {
     .wa-flotante { display: none; }

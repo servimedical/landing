@@ -27,7 +27,7 @@
    cargar. Era un defecto anterior a Airtable: este endpoint nunca llegó a
    responder en producción. */
 import {
-  FORMULARIO, validar, hayErrores,
+  formularioDe, OCULTOS_LEAD, validar, hayErrores,
   CAMPO_TRAMPA, MINIMO_SEGUNDOS, VERSION_AUTORIZACION, TEXTO_AUTORIZACION,
 } from '../src/lib/formularios.js';
 import { buscarCliente, guardarLead, configurado } from '../src/lib/airtable.js';
@@ -81,7 +81,11 @@ export default async function handler(req: Peticion, res: Respuesta) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, motivo: 'metodo' });
 
   const cuerpo = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) as Record<string, unknown>;
-  const form = FORMULARIO;
+  /* Dos definiciones, un solo destino: la general y la corta de las fichas
+     de captación. El cuerpo dice cuál; cualquier otro valor cae en la
+     general, que es la más exigente. */
+  const form = formularioDe(cuerpo.formulario);
+  const esLead = form.id === 'lead';
 
   /* Antispam. Se responde 200 a propósito: al robot no se le informa. */
   const trampa = String(cuerpo[CAMPO_TRAMPA] ?? '').trim();
@@ -91,6 +95,18 @@ export default async function handler(req: Peticion, res: Respuesta) {
 
   const datos: Record<string, string> = {};
   for (const c of form.campos) datos[c.nombre] = String(cuerpo[c.nombre] ?? '');
+
+  /* Lo que el lead trae oculto: producto y atribución de campaña. No se
+     valida contra nada; sólo se acota. */
+  const ocultos: Record<string, string> = {};
+  if (esLead) {
+    for (const n of OCULTOS_LEAD) {
+      const v = String(cuerpo[n] ?? '').trim().slice(0, 200);
+      if (v) ocultos[n] = v;
+    }
+    datos.tipo = 'Cotización';
+  }
+  const producto = ocultos.producto_nombre || ocultos.producto || '';
 
   const autorizacion = cuerpo.autorizacion === true || cuerpo.autorizacion === 'true';
   const errores = validar(form, datos, { autorizacion });
@@ -116,8 +132,15 @@ export default async function handler(req: Peticion, res: Respuesta) {
     .map((c) => `${c.rotulo}: ${datos[c.nombre]!.trim()}`)
     .join('\n');
 
+  /* Producto y campaña del lead, para el correo interno y para Airtable. */
+  const atribucion = Object.entries(ocultos)
+    .filter(([n]) => n !== 'producto_nombre')
+    .map(([n, v]) => `${n}: ${v}`)
+    .join('\n');
+
   const interno =
-    `${form.titulo}\n\n${detalle}\n\n` +
+    `${esLead ? `Lead web · ${producto}` : form.titulo}\n\n${detalle}\n\n` +
+    (esLead && atribucion ? `— — —\n${atribucion}\n\n` : '') +
     `— — —\nPágina de origen: ${origen || 'no informada'}\n` +
     `Recibido: ${enBogota(ahora)}\n\n${consentimiento}\n`;
 
@@ -139,7 +162,29 @@ export default async function handler(req: Peticion, res: Respuesta) {
   }
 
   try {
-    const lead = {
+    /* El lead corto no tiene cargo ni institución por nombre: el tipo de
+       institución ocupa su lugar, y producto, presentación, consumo y campaña
+       van en la descripción, que es donde los lee quien atiende. Así no hace
+       falta crear columnas en LEADS WEB. */
+    const lead = esLead ? {
+      tipo: 'Cotización',
+      nombre: datos.nombre ?? '',
+      cargo: '',
+      institucion: datos.institucion_tipo ?? '',
+      ciudad: datos.ciudad,
+      correo: datos.correo ?? '',
+      telefono: datos.whatsapp,
+      descripcion: [
+        `Lead web · ${producto}`,
+        `Presentación: ${datos.presentacion}`,
+        datos.consumo ? `Consumo al mes: ${datos.consumo}` : '',
+        datos.comentario ? `Comentario: ${datos.comentario}` : '',
+        atribucion,
+      ].filter(Boolean).join('\n'),
+      origen,
+      autorizacion,
+      recibido: ahora,
+    } : {
       tipo: datos.tipo ?? '',
       nombre: datos.nombre ?? '',
       cargo: datos.cargo ?? '',
@@ -153,8 +198,9 @@ export default async function handler(req: Peticion, res: Respuesta) {
       recibido: ahora,
     };
     /* La nota de «ya es cliente» nunca hace fallar el guardado: si la
-       consulta se cae, el lead entra igual y sin nota. */
-    const coincidencia = await buscarCliente(lead);
+       consulta se cae, el lead entra igual y sin nota. En el lead corto sólo
+       se busca por correo: «Clínica o IPS» no es un nombre que comparar. */
+    const coincidencia = await buscarCliente(esLead ? { ...lead, institucion: '' } : lead);
     await guardarLead(lead, coincidencia);
   } catch (err) {
     const codigo = (err as { codigo?: string }).codigo ?? 'airtable';
@@ -168,11 +214,16 @@ export default async function handler(req: Peticion, res: Respuesta) {
   try {
     await enviar(
       destinoDe(datos.tipo ?? ''),
-      `[${datos.tipo || 'solicitud'}] ${datos.institucion ?? ''} — servimedicalgroup.com`,
+      esLead
+        ? `[Lead web] ${producto} · ${datos.presentacion} — ${datos.ciudad}`
+        : `[${datos.tipo || 'solicitud'}] ${datos.institucion ?? ''} — servimedicalgroup.com`,
       interno
     );
     if (datos.correo) {
-      await enviar(datos.correo, `Recibimos su ${form.titulo.toLowerCase()} — Servimedical Group`, acuse);
+      const asuntoAcuse = esLead
+        ? `Recibimos su solicitud de cotización de ${producto} — Servimedical Group`
+        : `Recibimos su ${form.titulo.toLowerCase()} — Servimedical Group`;
+      await enviar(datos.correo, asuntoAcuse, acuse);
     }
   } catch (err) {
     aviso = (err as { codigo?: string }).codigo === 'sin-configurar' ? 'sin-configurar' : 'fallido';

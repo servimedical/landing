@@ -799,3 +799,40 @@ capacidades, normas y el porqué de cada método. Lo que se fue es la
 explicación extendida —cómo actúa el agente, qué pasa dentro de la cámara,
 la historia del fabricante—, que es material de folleto y no de una página
 donde alguien decide si llama.
+
+### D38 · Fichas de captación para Google Ads: indicadores químicos, biológicos y papel
+
+**Qué.** Las tres fichas de consumibles que reciben tráfico de Google Ads
+pasan a una variante de captación: CTA principal «Cotizar por WhatsApp» con
+mensaje por producto, franja de confianza, botón «Cotizar» por fila de la
+tabla, «Cómo funciona» en tres pasos, formulario corto de consumibles,
+«Completa el ciclo» sólo con consumibles y debajo del formulario, botón
+flotante con el mensaje del producto y barra inferior móvil
+(WhatsApp | Cotizar). Eventos `whatsapp_click` y `generate_lead` al
+dataLayer.
+
+**El interruptor es `captacion: true`, no `tipo: 'consumible'`.** Los
+repuestos también son consumibles y su ficha no debía cambiar.
+
+**El lead entra a la misma tabla.** `/api/formulario` recibe las dos
+definiciones (`formulario: 'lead' | 'solicitud'`). El lead corto no tiene
+columnas propias en LEADS WEB: el tipo de institución va en «Institución» y
+producto, presentación, consumo, comentario, `utm_*` y `gclid` en la
+descripción. El asunto del correo interno es `[Lead web] {producto} ·
+{presentación} — {ciudad}`.
+
+**Voz.** Estas tres páginas tutean en los textos que fijó el cliente («Cuéntanos
+qué necesitas», «Recibimos tu solicitud»); el resto del sitio sigue de usted.
+Como el copy vive en la plantilla y no en `src/datos/`, el auditor de VOZ.md no
+lo frena. Para volver a usted basta con cambiar `pasos` en la plantilla y
+`acuse` en `FORMULARIO_LEAD`.
+
+**Vacíos a propósito.** `invima` en los tres productos, las medidas de papel y
+Tyvek (`PAPEL` en productos.ts). La foto del papel es de banco (Pexels,
+bolsas papel-película) hasta tener la del producto SVM.
+
+### D39 · «Indicadores y empaque», página compacta
+
+**Qué.** La línea lleva `compacta: true`: título, productos disponibles y
+normas de referencia, en ese orden. «Cómo funciona» y «Qué procesa y qué no»
+no se pintan; el texto sigue en `lineas.ts`. Las demás líneas no cambian.

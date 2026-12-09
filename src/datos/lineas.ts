@@ -198,6 +198,10 @@ export const lineas: Linea[] = [
   {
     slug: 'indicadores',
     nombre: 'Indicadores y empaque',
+    /* Página compacta, a pedido de Felipe (8/12/2026): título, productos y
+       normas. «Cómo funciona» y «Qué procesa y qué no» no se pintan; el
+       texto sigue aquí. */
+    compacta: true,
     /* En el menú sobra «y empaque»: ocupa dos líneas y el visitante que busca
        papel llega igual por el producto. */
     nombreNav: 'Indicadores',

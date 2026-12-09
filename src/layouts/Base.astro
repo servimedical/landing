@@ -15,8 +15,12 @@ interface Props {
   /** Imagen que define el LCP de la página. Se precarga desde el <head>:
    *  sin esto el navegador no la descubre hasta haber leído el CSS. */
   precargarImagen?: string | null;
+  /** Mensaje de WhatsApp propio de la página para el botón flotante. */
+  whatsappMensaje?: string;
+  /** La página trae barra inferior móvil: el botón flotante sólo en escritorio. */
+  barraMovil?: boolean;
 }
-const { titulo, descripcion, precargarImagen } = Astro.props;
+const { titulo, descripcion, precargarImagen, whatsappMensaje, barraMovil = false } = Astro.props;
 
 const rutaActual = normalizar(Astro.url.pathname);
 const canonica = new URL(rutaActual, sitio.dominio).href;
@@ -101,7 +105,7 @@ const jsonld = {
       activarlo en el panel del proyecto (pestaña Analytics). */}
   <Analytics />
 </head>
-<body>
+<body class:list={[barraMovil && 'con-barra-movil']}>
   {produccion && (
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KF6KD3TN" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
   )}
@@ -110,6 +114,6 @@ const jsonld = {
   <main id="contenido"><slot /></main>
   <Footer />
   <AvisoCookies />
-  <BotonWhatsApp />
+  <BotonWhatsApp mensaje={whatsappMensaje} ocultarEnMovil={barraMovil} />
 </body>
 </html>
